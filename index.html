@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AIR CONTAMINATION DETECTING SYSTEM</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+  --bg1:#022c22;
+  --bg2:#064e3b;
+  --card:rgba(255,255,255,0.1);
+  --green:#4ade80;
+  --red:#fb7185;
+  --blue:#38bdf8;
+}
+
+/* ===== BODY ===== */
+body{
+  margin:0;
+  font-family:Segoe UI, sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:white;
+  text-align:center;
+  padding:30px 20px;
+  min-height:100vh;
+  animation:fadeIn 1.2s ease;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ===== TITLE ===== */
+h1{
+  font-size:2.6rem;
+  margin-bottom:10px;
+}
+h1 span{
+  background:linear-gradient(135deg,#22c55e,#4ade80,#84cc16);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation: hue 6s infinite;
+}
+@keyframes hue{
+  0%,100%{filter:hue-rotate(0deg)}
+  50%{filter:hue-rotate(30deg)}
+}
+.subtitle{
+  opacity:.85;
+  margin-bottom:40px;
+}
+
+/* ===== GRID ===== */
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  max-width:1100px;
+  margin:auto;
+}
+
+/* ===== BOX ===== */
+.box{
+  background:var(--card);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 25px rgba(0,0,0,.25);
+  transition:.5s cubic-bezier(.34,1.56,.64,1);
+  position:relative;
+  overflow:hidden;
+}
+.box::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,rgba(74,222,128,.25),transparent);
+  transform:translateX(-100%);
+  transition:.8s;
+}
+.box:hover::before{transform:translateX(100%)}
+.box:hover{
+  transform:translateY(-10px) scale(1.05);
+  box-shadow:0 15px 40px rgba(0,0,0,.45);
+}
+
+/* ===== VALUES ===== */
+.label{
+  font-size:.75rem;
+  letter-spacing:1.5px;
+  opacity:.8;
+}
+.value{
+  font-size:2rem;
+  font-weight:800;
+  margin:10px 0;
+  transition:.4s;
+}
+.box:hover .value{
+  transform:scale(1.15);
+  color:var(--green);
+}
+
+/* ===== ICON AREA ===== */
+.visual{
+  font-size:46px;
+  margin:10px 0;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+.spin{
+  animation:spin 2.5s linear infinite;
+}
+@keyframes spin{
+  from{transform:rotate(0)}
+  to{transform:rotate(360deg)}
+}
+
+/* ===== STATUS COLORS ===== */
+.safe{color:var(--green)}
+.danger{color:var(--red)}
+
+/* ===== BUTTON ===== */
+.btn{
+  padding:10px;
+  border:none;
+  border-radius:12px;
+  font-weight:700;
+  cursor:pointer;
+  width:100%;
+  background:linear-gradient(135deg,#22c55e,#4ade80);
+  color:#064e3b;
+  transition:.4s;
+}
+.btn:hover{
+  transform:scale(1.08);
+  background:linear-gradient(135deg,#4ade80,#84cc16);
+}
+.btn-on{background:linear-gradient(135deg,#fb7185,#f43f5e);color:white}
+
+/* ===== GRAPHS ===== */
+.graphs{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:25px;
+  margin-top:60px;
+  max-width:1200px;
+  margin-inline:auto;
+}
+.chart-box{
+  background:var(--card);
+  border-radius:18px;
+  padding:18px;
+  height:300px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+  transition:.5s;
+}
+.chart-box:hover{
+  transform:translateY(-10px) scale(1.03);
+}
+.chart-title{
+  font-size:.8rem;
+  letter-spacing:1.2px;
+  opacity:.8;
+  margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1><span>AIR CONTAMINATION</span> DETECTING SYSTEM</h1>
+<p class="subtitle">Real-time Monitoring • Smart Alerts • IoT Dashboard</p>
+
+<div class="container">
+
+  <div class="box">
+    <div class="label">AIR QUALITY (MQ135)</div>
+    <div class="visual">🌫️</div>
+    <div class="value"><span id="air">--</span></div>
+  </div>
+
+  <div class="box">
+    <div class="label">TEMPERATURE</div>
+    <div class="visual">🌡️</div>
+    <div class="value"><span id="temp">--</span>°C</div>
+  </div>
+
+  <div class="box">
+    <div class="label">HUMIDITY</div>
+    <div class="visual">☁️</div>
+    <div class="value"><span id="hum">--</span>%</div>
+  </div>
+
+  <div class="box">
+    <div class="label">AIR STATUS</div>
+    <div class="visual">⚠️</div>
+    <div id="status" class="value">--</div>
+  </div>
+
+  <div class="box">
+    <div class="label">EXHAUST MOTOR</div>
+    <div id="motorIcon" class="visual">⚙️</div>
+    <div id="motorText" class="value">--</div>
+  </div>
+
+  <div class="box">
+    <div class="label">DATA HISTORY</div>
+    <div class="visual">📥</div>
+    <button class="btn" onclick="downloadCSV()">Download CSV</button>
+  </div>
+
+</div>
+
+<div class="graphs">
+  <div class="chart-box">
+    <div class="chart-title">Air Quality Trend</div>
+    <canvas id="airChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <div class="chart-title">Temperature Trend</div>
+    <canvas id="tempChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <div class="chart-title">Humidity Trend</div>
+    <canvas id="humChart"></canvas>
+  </div>
+</div>
+
+<script>
+const token="66u3C1TSEcDIrvEq6Ekf1OBzIQHfC71s";
+const getURL="https://blynk.cloud/external/api/get?token="+token;
+
+let history={t:[],air:[],temp:[],hum:[]};
+
+function makeChart(id,color){
+ return new Chart(document.getElementById(id),{
+  type:"line",
+  data:{labels:[],datasets:[{data:[],borderColor:color,fill:false,tension:.4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+ });
+}
+
+const airChart=makeChart("airChart","#fb7185");
+const tempChart=makeChart("tempChart","#38bdf8");
+const humChart=makeChart("humChart","#4ade80");
+
+async function update(){
+ const [v0,v1,v2,v3,v4]=await Promise.all([
+  fetch(getURL+"&v0").then(r=>r.text()),
+  fetch(getURL+"&v1").then(r=>r.text()),
+  fetch(getURL+"&v2").then(r=>r.text()),
+  fetch(getURL+"&v3").then(r=>r.text()),
+  fetch(getURL+"&v4").then(r=>r.text())
+ ]);
+
+ air.innerText=v0;
+ temp.innerText=v1;
+ hum.innerText=v2;
+
+ status.innerText=v3;
+ status.className="value "+(v3==="DANGER"?"danger":"safe");
+
+ motorText.innerText=v4==1?"ON":"OFF";
+ motorIcon.className=v4==1?"visual spin":"visual";
+
+ let time=new Date().toLocaleTimeString();
+ history.t.push(time);
+ history.air.push(v0);
+ history.temp.push(v1);
+ history.hum.push(v2);
+
+ if(history.t.length>25){
+  Object.keys(history).forEach(k=>history[k].shift());
+ }
+
+ airChart.data.labels=history.t;
+ airChart.data.datasets[0].data=history.air;
+ airChart.update();
+
+ tempChart.data.labels=history.t;
+ tempChart.data.datasets[0].data=history.temp;
+ tempChart.update();
+
+ humChart.data.labels=history.t;
+ humChart.data.datasets[0].data=history.hum;
+ humChart.update();
+}
+
+function downloadCSV(){
+ let csv="Time,Air,Temp,Humidity\n";
+ history.t.forEach((t,i)=>{
+  csv+=`${t},${history.air[i]},${history.temp[i]},${history.hum[i]}\n`;
+ });
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv]));
+ a.download="air_contamination_history.csv";
+ a.click();
+}
+
+setInterval(update,3000);
+update();
+</script>
+
+</body>
+</html>
